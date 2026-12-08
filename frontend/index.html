@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Ordering Page</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">Food<span>Corner</span></a>
+      <a class="cart-link" href="#cart">Your order <span id="cart-count">0</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-content">
+        <p class="eyebrow">FRESHLY PREPARED · MADE TO ORDER</p>
+        <h1>Good food.<br><span>Good mood.</span></h1>
+        <p>Choose your favourites and place a simple test order.</p>
+        <a class="primary-link" href="#menu">Explore the menu</a>
+      </div>
+    </section>
+
+    <section class="section container" id="menu">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OUR MENU</p>
+          <h2>Choose your favourites</h2>
+        </div>
+        <p class="muted">A small menu for our learning project</p>
+      </div>
+      <div id="products" class="product-grid">
+        <p>Loading menu...</p>
+      </div>
+    </section>
+
+    <section class="section cart-section" id="cart">
+      <div class="container cart-layout">
+        <div>
+          <p class="eyebrow">YOUR SELECTION</p>
+          <h2>Your order</h2>
+          <div id="cart-items" class="cart-items"><p class="muted">Your cart is empty.</p></div>
+        </div>
+        <form id="order-form" class="order-card">
+          <h3>Order details</h3>
+          <label for="customer-name">Your name</label>
+          <input id="customer-name" name="customer_name" type="text" maxlength="100" required placeholder="Enter your name">
+          <div class="total-row"><span>Estimated total</span><strong id="cart-total">PKR 0</strong></div>
+          <button class="primary-button" type="submit">Place test order</button>
+          <p id="order-message" class="form-message" role="status"></p>
+          <p class="small-note">Demo project only. No online payment is collected.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="container">FoodCorner · Experimental food ordering project</div></footer>
+</body>
+</html>
