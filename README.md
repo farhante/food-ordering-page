@@ -1,29 +1,8 @@
-# Shawarma House — Secure Food Ordering Platform
+# Shawarma House — DevSecOps & Security Lab
 
-A practical full-stack restaurant ordering application built as a hands-on DevSecOps learning project, with a future path to real business use.
+A deliberately small food-ordering application used as a practical target for learning and demonstrating application, database, container, and CI/CD security.
 
-## Primary learning objective
-
-Build a working application, then focus on Docker fundamentals and container security. API security and CI/CD pipeline security follow after the application and container foundations are understood.
-
-## Planned technology stack
-
-- **Frontend:** React + Vite
-- **Backend:** Node.js + Express REST API
-- **Database:** MariaDB
-- **Web server / reverse proxy:** Nginx
-- **Containerisation:** Docker and Docker Compose
-- **Source control:** GitHub
-- **Later security tooling:** Docker Bench for Security, Trivy, OWASP ZAP, and GitHub Actions security workflows
-
-## Planned application capabilities
-
-- Customer-facing responsive restaurant website
-- Menu categories, product details, cart, and checkout
-- Admin area to manage product names, descriptions, prices, photographs, availability, and restaurant information
-- Database-backed products and orders
-- Architecture that can later support multiple restaurant branches
-- Backup and restore procedures
+**The primary objective is security engineering, not building a feature-rich restaurant platform.**
 
 ## Architecture
 
@@ -31,39 +10,73 @@ Build a working application, then focus on Docker fundamentals and container sec
 Customer browser
       |
       v
-Nginx (frontend hosting and /api reverse proxy)
+Nginx (frontend container)
+      |
+      | /api requests
+      v
+Flask REST API (backend container)
       |
       v
-Node.js / Express REST API
-      |
-      v
-MariaDB
+MariaDB (database container)
 ```
 
-The browser will not connect directly to MariaDB. The API will validate requests and calculate order totals using prices stored in the database, not prices submitted by the browser.
+The development and security-testing environment is Kali Linux running in a VirtualBox VM. Application services will run in separate Docker containers. Ubuntu-based images can be used for the frontend and backend containers; Kali remains the VM host.
 
-## Delivery and learning phases
+## Current application components
 
-1. Build the React frontend and establish the project structure.
-2. Build the MariaDB schema and Node.js API.
-3. Add Nginx and validate the complete application locally.
-4. Learn Docker images, containers, Dockerfiles, networks, volumes, and Compose.
-5. Containerise Nginx, the API, and MariaDB as separate services.
-6. Apply and validate Docker security controls: non-root users, Linux capabilities, read-only filesystems, `no-new-privileges`, seccomp, AppArmor/SELinux, resource limits, network isolation, and secrets handling.
-7. Validate images and host configuration with Trivy and Docker Bench for Security.
-8. Study API security and perform authorised tests against this lab application.
-9. Add CI/CD security checks using GitHub Actions.
-10. Document backup, restore, scaling, monitoring, and production-readiness considerations.
+- **Frontend:** React + Vite. Existing visual design is being kept unchanged while backend functionality is developed.
+- **Frontend web server:** Nginx will serve the production frontend and reverse-proxy API requests.
+- **Backend:** Python Flask REST API.
+- **Database:** MariaDB with products, orders, and order-items tables.
+- **API capabilities:** product/category retrieval, order creation, and order lookup.
+- **Order integrity:** the backend calculates order totals from database prices; it does not trust prices submitted by the browser.
+
+## Security learning objectives
+
+- **Linux and container security:** least privilege, non-root execution, Linux capabilities, read-only filesystems, resource limits, network isolation, and secrets handling.
+- **Host and container controls:** AppArmor / SELinux and seccomp.
+- **Container assessment:** Docker Bench for Security and Trivy.
+- **Web and API security:** OWASP Top 10 and OWASP API Security Top 10, authentication, authorisation, input validation, and security logging.
+- **Reverse-proxy security:** Nginx configuration, TLS, security headers, and request restrictions.
+- **CI/CD pipeline security:** automated code and dependency checks, secret detection, container image scanning, and dynamic application security testing.
+
+## Repository layout
+
+```text
+backend/
+  app.py
+  requirements.txt
+  requirements-dev.txt
+  .env.example
+  tests/
+database/
+  init/
+    01_schema.sql
+frontend/
+  src/
+```
+
+## Delivery sequence
+
+1. Complete the basic application logic and database integration.
+2. Connect the existing frontend to the API without redesigning the pages.
+3. Run the application and test the complete ordering flow.
+4. Containerise Nginx, Flask, and MariaDB using Docker Compose.
+5. Apply and validate container hardening controls.
+6. Assess images and Docker configuration with Trivy and Docker Bench for Security.
+7. Test web and API security using controlled, authorised lab exercises and tools such as OWASP ZAP.
+8. Add security checks to GitHub Actions and document findings, remediation, and retesting.
 
 ## Development principles
 
-- Keep product content separate from frontend code so the owner can update it through the admin interface.
-- Keep secrets out of Git; use environment variables and local ignored configuration files.
-- Use database migrations or versioned schema scripts.
-- Back up the database and uploaded media, and test restoration.
-- Apply security controls incrementally and record evidence that each control works.
-- The learning environment is not production-ready until authentication, authorisation, privacy, payment, backup, monitoring, and operational controls have been reviewed and tested.
+- The browser must never connect directly to MariaDB.
+- SQL queries use parameter binding for user-supplied values.
+- Order totals are calculated server-side using database prices.
+- Database writes for an order and its line items use a transaction.
+- Never commit passwords, tokens, private keys, or real environment files.
+- Scanner results are evidence for assessment, not proof that an application is secure.
+- Test only systems and environments for which permission has been granted.
 
 ## Current status
 
-Project planning and repository setup. Implementation will proceed in small, testable steps.
+The initial Flask API, MariaDB schema/seed data, and API input-validation tests have been added. Frontend redesign is intentionally deferred. Authentication, admin product management, payment processing, production deployment, and additional security controls remain future work.
