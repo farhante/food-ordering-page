@@ -139,7 +139,7 @@ def validate_order(payload):
 
     if not isinstance(name, str) or not 2 <= len(name.strip()) <= 100:
         return None, "customer_name must be between 2 and 100 characters"
-    if not isinstance(phone, str) or not re.fullmatch(r"[0-9+()\\-\\s]{7,20}", phone.strip()):
+    if not isinstance(phone, str) or not re.fullmatch(r"[0-9+()\\s-]{7,20}", phone.strip()):
         return None, "phone must contain 7 to 20 valid phone characters"
     if not isinstance(address, str) or not 5 <= len(address.strip()) <= 500:
         return None, "delivery_address must be between 5 and 500 characters"
