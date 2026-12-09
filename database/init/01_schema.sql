@@ -4,6 +4,22 @@ CREATE DATABASE IF NOT EXISTS shawarma_house
 
 USE shawarma_house;
 
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('customer','admin') NOT NULL DEFAULT 'customer',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_users_email (email),
+    UNIQUE KEY uq_users_phone (phone),
+    KEY idx_users_role_active (role, is_active)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS products (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     category VARCHAR(60) NOT NULL,
@@ -24,6 +40,7 @@ CREATE TABLE IF NOT EXISTS products (
 
 CREATE TABLE IF NOT EXISTS orders (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NULL,
     customer_name VARCHAR(100) NOT NULL,
     phone VARCHAR(20) NOT NULL,
     delivery_address VARCHAR(500) NOT NULL,
@@ -35,8 +52,10 @@ CREATE TABLE IF NOT EXISTS orders (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    KEY idx_orders_user_created (user_id, created_at),
     KEY idx_orders_phone_created (phone, created_at),
     KEY idx_orders_status_created (status, created_at),
+    CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
     CONSTRAINT chk_orders_subtotal CHECK (subtotal >= 0),
     CONSTRAINT chk_orders_total CHECK (total >= 0)
 ) ENGINE=InnoDB;
@@ -53,10 +72,8 @@ CREATE TABLE IF NOT EXISTS order_items (
     PRIMARY KEY (id),
     KEY idx_order_items_order (order_id),
     KEY idx_order_items_product (product_id),
-    CONSTRAINT fk_order_items_order
-        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-    CONSTRAINT fk_order_items_product
-        FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
+    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
     CONSTRAINT chk_order_items_quantity CHECK (quantity > 0),
     CONSTRAINT chk_order_items_price CHECK (unit_price >= 0 AND line_total >= 0)
 ) ENGINE=InnoDB;
@@ -80,9 +97,5 @@ VALUES
 ('Fries & Sides','Loaded Chicken Fries','Fries topped with chicken, cheese and sauce.',490,'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?auto=format&fit=crop&w=900&q=85',NULL,14),
 ('Drinks','Mint Margarita','Refreshing mint and lemon cooler.',290,'https://images.unsplash.com/photo-1513558161293-cdart?auto=format&fit=crop&w=900&q=85',NULL,15)
 ON DUPLICATE KEY UPDATE
-category=VALUES(category),
-description=VALUES(description),
-price=VALUES(price),
-image_url=VALUES(image_url),
-tag=VALUES(tag),
-display_order=VALUES(display_order);
+category=VALUES(category), description=VALUES(description), price=VALUES(price),
+image_url=VALUES(image_url), tag=VALUES(tag), display_order=VALUES(display_order);
