@@ -120,3 +120,74 @@ def test_order_rejects_unavailable_product(client):
     }
     response = client.post("/api/orders", json=payload)
     assert response.status_code == 400
+
+def test_customer_can_register_login_and_use_jwt(client):
+    import uuid
+
+    unique = uuid.uuid4().hex[:12]
+    payload = {
+        "name": "JWT Integration Customer",
+        "email": f"jwt-{unique}@example.test",
+        "phone": f"+9230{unique[:7]}",
+        "password": "Correct-Horse-Battery-42!",
+    }
+
+    register_response = client.post("/api/auth/register", json=payload)
+    registered = register_response.get_json()
+
+    assert register_response.status_code == 201
+    assert registered["user"]["role"] == "customer"
+    assert registered["token_type"] == "Bearer"
+    assert registered["access_token"]
+
+    login_response = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    logged_in = login_response.get_json()
+
+    assert login_response.status_code == 200
+    assert logged_in["token_type"] == "Bearer"
+    assert logged_in["access_token"]
+
+    me_response = client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {logged_in['access_token']}"},
+    )
+    me = me_response.get_json()
+
+    assert me_response.status_code == 200
+    assert me["user"]["email"] == payload["email"]
+    assert me["user"]["role"] == "customer"
+
+
+def test_customer_login_rejects_wrong_password(client):
+    import uuid
+
+    unique = uuid.uuid4().hex[:12]
+    payload = {
+        "name": "JWT Invalid Password",
+        "email": f"bad-login-{unique}@example.test",
+        "phone": f"+9231{unique[:7]}",
+        "password": "Correct-Horse-Battery-42!",
+    }
+    register_response = client.post("/api/auth/register", json=payload)
+    assert register_response.status_code == 201
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": "Wrong-Password-123!"},
+    )
+    assert response.status_code == 401
+
+
+def test_customer_profile_rejects_missing_and_invalid_jwt(client):
+    missing = client.get("/api/auth/me")
+    invalid = client.get(
+        "/api/auth/me",
+        headers={"Authorization": "Bearer not-a-valid-jwt"},
+    )
+
+    assert missing.status_code == 401
+    assert invalid.status_code == 401
+
