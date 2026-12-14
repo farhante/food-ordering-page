@@ -128,7 +128,7 @@ def test_customer_can_register_login_and_use_jwt(client):
     payload = {
         "name": "JWT Integration Customer",
         "email": f"jwt-{unique}@example.test",
-        "phone": f"+9230{unique[:7]}",
+        "phone": f"+9230{int(unique[:7], 16) % 10_000_000:07d}",
         "password": "Correct-Horse-Battery-42!",
     }
 
@@ -168,7 +168,7 @@ def test_customer_login_rejects_wrong_password(client):
     payload = {
         "name": "JWT Invalid Password",
         "email": f"bad-login-{unique}@example.test",
-        "phone": f"+9231{unique[:7]}",
+        "phone": f"+9231{int(unique[:7], 16) % 10_000_000:07d}",
         "password": "Correct-Horse-Battery-42!",
     }
     register_response = client.post("/api/auth/register", json=payload)
