@@ -68,7 +68,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_PORT:-8080}:8080"
     networks:
       - edge
     read_only: true
@@ -78,8 +78,6 @@ services:
       - /tmp:size=8M
     cap_drop:
       - ALL
-    cap_add:
-      - NET_BIND_SERVICE
     security_opt:
       - no-new-privileges:true
 
