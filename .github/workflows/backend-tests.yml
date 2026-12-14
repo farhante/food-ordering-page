@@ -37,6 +37,10 @@ jobs:
       DB_NAME: shawarma_house
       DB_USER: root
       DB_PASSWORD: test-root-password
+      JWT_SECRET: test-only-secret-for-github-actions-at-least-32-chars
+      JWT_ISSUER: shawarma-house-api
+      JWT_AUDIENCE: shawarma-house
+      JWT_ACCESS_MINUTES: 30
 
     steps:
       - name: Check out repository
